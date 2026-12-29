@@ -195,15 +195,43 @@
         }
       },
       {
-        "title": "User List",
+        "title": "Client Certificates",
         "order": 2,
         "properties": {
-          "bruno.userList.users": {
-            "type": "object",
-            "default": {},
-            "description": "Each user's name and phone number.",
-            "additionalProperties": {
-              "type": "string"
+          "bruno.clientCertificates": {
+            "type": "array",
+            "default": [],
+            "markdownDescription": "Client certificates sent to matching domains in every collection. A collection's own certificate for the same domain takes precedence. Passphrases are kept in VS Code secret storage, not here.\n\n[Add Client Certificate](command:bruno.addClientCertificate) · [Manage Client Certificates](command:bruno.manageClientCertificates)",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Links the certificate to its passphrase in secret storage."
+                },
+                "domain": {
+                  "type": "string",
+                  "description": "Requests whose URL starts with this domain use the certificate. * is a wildcard."
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["cert", "pfx"],
+                  "enumDescriptions": ["A certificate file and its key file", "A single PKCS#12 file"]
+                },
+                "certFilePath": {
+                  "type": "string",
+                  "description": "Absolute path to the certificate file, for type cert."
+                },
+                "keyFilePath": {
+                  "type": "string",
+                  "description": "Absolute path to the key file, for type cert."
+                },
+                "pfxFilePath": {
+                  "type": "string",
+                  "description": "Absolute path to the PFX file, for type pfx."
+                }
+              },
+              "required": ["id", "domain", "type"]
             }
           }
         }
@@ -411,6 +439,16 @@
       {
         "command": "bruno.selectCaCertificateFile",
         "title": "Select CA Certificate File",
+        "category": "Bruno"
+      },
+      {
+        "command": "bruno.addClientCertificate",
+        "title": "Add Client Certificate",
+        "category": "Bruno"
+      },
+      {
+        "command": "bruno.manageClientCertificates",
+        "title": "Manage Client Certificates",
         "category": "Bruno"
       },
       {

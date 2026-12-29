@@ -5,6 +5,7 @@ import * as tls from 'tls';
 import { get } from 'lodash';
 import { preferencesUtil } from '../../store/preferences';
 import { getBrunoConfig } from '../../store/bruno-config';
+import { getClientCertificates, getPassphrase } from '../../store/client-certificates';
 import { interpolateString, InterpolationOptions } from './interpolate-string';
 
 interface Collection {
@@ -236,14 +237,23 @@ const getCertsAndProxyConfig = async ({
     processEnvVars
   };
 
-  const clientCertConfig = get(brunoConfig, 'clientCertificates.certs', []) as Array<{
-    domain?: string;
-    type?: string;
-    certFilePath?: string;
-    keyFilePath?: string;
-    pfxFilePath?: string;
-    passphrase?: string;
-  }>;
+  // The collection's own certificates come first, so they win over the global ones for the same domain
+  const clientCertConfig = [
+    ...(get(brunoConfig, 'clientCertificates.certs', []) as Array<{
+      domain?: string;
+      type?: string;
+      certFilePath?: string;
+      keyFilePath?: string;
+      pfxFilePath?: string;
+      passphrase?: string;
+    }>),
+    ...(await Promise.all(
+      getClientCertificates().map(async (certificate) => ({
+        ...certificate,
+        passphrase: await getPassphrase(certificate.id)
+      }))
+    ))
+  ];
 
   for (const clientCert of clientCertConfig) {
     const domain = interpolateString(clientCert?.domain || '', interpolationOptions);

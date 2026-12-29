@@ -21,6 +21,11 @@ vi.mock('../../store/bruno-config', () => ({
   getBrunoConfig: () => ({})
 }));
 
+vi.mock('../../store/client-certificates', () => ({
+  getClientCertificates: () => [],
+  getPassphrase: async () => ''
+}));
+
 const certsAndProxyConfig = () => getCertsAndProxyConfig({
   collectionUid: 'collection',
   collection: {},

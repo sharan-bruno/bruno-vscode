@@ -11,6 +11,7 @@ import { openEnvironmentSettingsPanel } from '../panels/environment-settings-pan
 import { openExportCollectionPanel } from '../panels/export-collection-panel';
 import { getCollectionFormat } from '../utils/filesystem';
 import { registerCaCertificateCommands } from './ca-certificate';
+import { registerClientCertificateCommands } from './client-certificates';
 import { stateManager } from '../webview/state-manager';
 import { isDirty, saveDraft } from '../editors/dirty-state-manager';
 
@@ -245,6 +246,7 @@ export function registerMainCommands(context: vscode.ExtensionContext): void {
   );
 
   registerCaCertificateCommands(context);
+  registerClientCertificateCommands(context);
 
   context.subscriptions.push(
     vscode.commands.registerCommand('bruno.openEnvironmentSettings', async (uri: vscode.Uri) => {

@@ -12,6 +12,7 @@ import LastOpenedCollections, { setExtensionContext as setLastCollectionsContext
 import { setExtensionContext as setLastWorkspacesContext } from './store/last-opened-workspaces';
 import { setExtensionContext as setDefaultWorkspaceContext } from './store/default-workspace';
 import { setExtensionContext as setEnvSecretsContext } from './store/env-secrets';
+import { setExtensionContext as setClientCertificatesContext } from './store/client-certificates';
 import { setExtensionContext as setCollectionSecurityContext } from './store/collection-security';
 import { setExtensionContext as setUiStateContext } from './store/ui-state-snapshot';
 import { setExtensionContext as setCookiesContext, cookiesStore } from './store/cookies';
@@ -55,6 +56,7 @@ function initializeStores(context: vscode.ExtensionContext): void {
   setLastWorkspacesContext(context);
   setDefaultWorkspaceContext(context);
   setEnvSecretsContext(context);
+  setClientCertificatesContext(context);
   setCollectionSecurityContext(context);
   setUiStateContext(context);
   setCookiesContext(context);
