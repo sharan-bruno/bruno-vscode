@@ -131,6 +131,70 @@
         }
       }
     },
+    "configuration": [
+      {
+        "title": "Bruno",
+        "order": 1,
+        "properties": {
+          "bruno.request.sslVerification": {
+            "type": "boolean",
+            "default": true,
+            "order": 1,
+            "description": "Verify server certificates when sending HTTPS requests."
+          },
+          "bruno.request.timeout": {
+            "type": "number",
+            "default": 0,
+            "minimum": 0,
+            "order": 2,
+            "description": "Maximum time in milliseconds to wait for a response. Use 0 for no timeout."
+          },
+          "bruno.certificates.useCustomCaCertificate": {
+            "type": "boolean",
+            "default": false,
+            "order": 3,
+            "description": "Trust an additional certificate authority, e.g. for internal or self-signed servers."
+          },
+          "bruno.certificates.customCaCertificate": {
+            "type": "string",
+            "default": "",
+            "order": 4,
+            "markdownDescription": "Path to the PEM certificate file. Only applies when `#bruno.certificates.useCustomCaCertificate#` is on.\n\n[Select Certificate File](command:bruno.selectCaCertificateFile)"
+          },
+          "bruno.certificates.keepDefaultCaCertificates": {
+            "type": "boolean",
+            "default": true,
+            "order": 5,
+            "markdownDescription": "Continue trusting the system CA certificates alongside the custom one. Only applies when `#bruno.certificates.useCustomCaCertificate#` is on."
+          },
+          "bruno.cookies.storeCookies": {
+            "type": "boolean",
+            "default": true,
+            "order": 6,
+            "description": "Save cookies received in responses."
+          },
+          "bruno.cookies.sendCookies": {
+            "type": "boolean",
+            "default": true,
+            "order": 7,
+            "description": "Attach stored cookies to matching requests."
+          },
+          "bruno.autoSave.enabled": {
+            "type": "boolean",
+            "default": false,
+            "order": 8,
+            "description": "Save request changes automatically after you stop editing."
+          },
+          "bruno.autoSave.interval": {
+            "type": "number",
+            "default": 1000,
+            "minimum": 100,
+            "order": 9,
+            "markdownDescription": "How long in milliseconds to wait after the last change before saving. Only applies when `#bruno.autoSave.enabled#` is on."
+          }
+        }
+      }
+    ],
     "viewsContainers": {
       "activitybar": [
         {
@@ -331,6 +395,16 @@
         "icon": "$(settings-gear)"
       },
       {
+        "command": "bruno.selectCaCertificateFile",
+        "title": "Select CA Certificate File",
+        "category": "Bruno"
+      },
+      {
+        "command": "bruno.useAsCaCertificate",
+        "title": "Use as Bruno CA Certificate",
+        "category": "Bruno"
+      },
+      {
         "command": "bruno.openEnvironmentSettings",
         "title": "Open Environment Settings",
         "category": "Bruno"
@@ -502,6 +576,11 @@
           "command": "bruno.openSettings",
           "when": "explorerResourceIsFolder",
           "group": "bruno@2"
+        },
+        {
+          "command": "bruno.useAsCaCertificate",
+          "when": "resourceExtname =~ /^\\.(pem|crt)$/",
+          "group": "bruno@3"
         }
       ],
       "view/title": [
@@ -711,6 +790,10 @@
         }
       ],
       "commandPalette": [
+        {
+          "command": "bruno.useAsCaCertificate",
+          "when": "false"
+        },
         {
           "command": "bruno.saveGlobalEnvironment",
           "when": "activeWebviewPanelId == 'bruno.globalEnvironments'"

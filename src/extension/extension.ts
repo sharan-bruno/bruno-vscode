@@ -25,6 +25,7 @@ import registerNetworkIpc from './ipc/network/index';
 import registerWorkspaceIpc from './ipc/workspace';
 import registerSimplePanelIpc from './ipc/simple-panel';
 import { registerCoreHandlers } from './ipc/handlers';
+import { migratePreferencesToSettings } from './migration/preferences-to-settings';
 
 import collectionWatcher, { setMessageSender as setWatcherMessageSender } from './app/collection-watcher';
 import { setMessageSender as setCollectionsMessageSender, setEventEmitter as setCollectionsEventEmitter } from './app/collections';
@@ -102,7 +103,7 @@ function setupMessageBroadcaster(): void {
   });
 }
 
-export function activate(context: vscode.ExtensionContext): void {
+export async function activate(context: vscode.ExtensionContext): Promise<void> {
   // Guard against multiple activations (can happen during hot reload in dev)
   if (extensionActivated) {
     return;
@@ -110,6 +111,8 @@ export function activate(context: vscode.ExtensionContext): void {
   extensionActivated = true;
 
   initializeStores(context);
+  // Before anything reads preferences, so the first activation after an upgrade already uses the moved values
+  await migratePreferencesToSettings(context).catch((error) => console.error('[Migration] Moving preferences to settings failed:', error));
   cookiesStore.initializeCookies();
   setupMessageBroadcaster();
   registerIpcHandlers();

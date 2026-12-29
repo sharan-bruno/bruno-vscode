@@ -42,6 +42,17 @@ const registerPreferencesIpc = (): void => {
     return { success: true };
   });
 
+  // Push auto save and editor font changes made in VS Code settings to every open webview
+  vscode.workspace.onDidChangeConfiguration((event) => {
+    if (
+      event.affectsConfiguration('bruno.autoSave') ||
+      event.affectsConfiguration('editor.fontFamily') ||
+      event.affectsConfiguration('editor.fontSize')
+    ) {
+      broadcastToAllWebviews('main:load-preferences', getPreferences());
+    }
+  });
+
   registerEventListener('main:open-preferences', () => {
     sendToWebview('main:open-preferences', {});
   });

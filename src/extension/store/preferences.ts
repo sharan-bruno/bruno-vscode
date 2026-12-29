@@ -1,6 +1,6 @@
 import * as Yup from 'yup';
 import * as vscode from 'vscode';
-import { get, merge } from 'lodash';
+import { get, merge, set } from 'lodash';
 
 /**
  * The preferences are stored in VS Code's globalState.
@@ -175,6 +175,22 @@ export function setExtensionContext(context: vscode.ExtensionContext): void {
   extensionContext = context;
 }
 
+/**
+ * The preferences configured in VS Code settings: each setting key and the preference path it sets.
+ * The certificate file comes before its checkbox, the order the migration writes them in.
+ */
+export const PREFERENCES_IN_SETTINGS: Record<string, string> = {
+  'bruno.request.sslVerification': 'request.sslVerification',
+  'bruno.request.timeout': 'request.timeout',
+  'bruno.certificates.customCaCertificate': 'request.customCaCertificate.filePath',
+  'bruno.certificates.useCustomCaCertificate': 'request.customCaCertificate.enabled',
+  'bruno.certificates.keepDefaultCaCertificates': 'request.keepDefaultCaCertificates.enabled',
+  'bruno.cookies.storeCookies': 'request.storeCookies',
+  'bruno.cookies.sendCookies': 'request.sendCookies',
+  'bruno.autoSave.enabled': 'autoSave.enabled',
+  'bruno.autoSave.interval': 'autoSave.interval'
+};
+
 class PreferencesStore {
   getPreferences(): Preferences {
     if (!extensionContext) {
@@ -199,7 +215,22 @@ class PreferencesStore {
       }
     }
 
-    return merge({}, defaultPreferences, preferences);
+    const mergedPreferences: Preferences = merge({}, defaultPreferences, preferences);
+
+    // These preferences are configured in VS Code settings
+    const config = vscode.workspace.getConfiguration();
+    for (const [settingKey, preferencePath] of Object.entries(PREFERENCES_IN_SETTINGS)) {
+      const value = config.get(settingKey);
+      if (value !== undefined) {
+        set(mergedPreferences, preferencePath, value);
+      }
+    }
+
+    // The code editors use VS Code's editor font
+    set(mergedPreferences, 'font.codeFont', config.get<string>('editor.fontFamily'));
+    set(mergedPreferences, 'font.codeFontSize', config.get<number>('editor.fontSize'));
+
+    return mergedPreferences;
   }
 
   savePreferences(newPreferences: Preferences): void {

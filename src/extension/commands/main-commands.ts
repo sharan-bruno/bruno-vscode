@@ -7,10 +7,10 @@ import { resolveCollectionRoot } from '../utils/path';
 import { openRunnerPanel } from '../panels/runner-panel';
 import { openGlobalEnvironmentsScreen, runEnvironmentMenuAction, saveGlobalEnvironmentOnScreen } from '../panels/global-environments-panel';
 import type { EnvironmentMenuAction } from '../panels/global-environments-panel';
-import { openPreferencesPanel } from '../panels/preferences-panel';
 import { openEnvironmentSettingsPanel } from '../panels/environment-settings-panel';
 import { openExportCollectionPanel } from '../panels/export-collection-panel';
 import { getCollectionFormat } from '../utils/filesystem';
+import { registerCaCertificateCommands } from './ca-certificate';
 import { stateManager } from '../webview/state-manager';
 import { isDirty, saveDraft } from '../editors/dirty-state-manager';
 
@@ -240,9 +240,11 @@ export function registerMainCommands(context: vscode.ExtensionContext): void {
 
   context.subscriptions.push(
     vscode.commands.registerCommand('bruno.openPreferences', async () => {
-      await openPreferencesPanel(context);
+      await vscode.commands.executeCommand('workbench.action.openSettings', '@ext:bruno-api-client.bruno');
     })
   );
+
+  registerCaCertificateCommands(context);
 
   context.subscriptions.push(
     vscode.commands.registerCommand('bruno.openEnvironmentSettings', async (uri: vscode.Uri) => {
