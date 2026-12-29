@@ -193,6 +193,20 @@
             "markdownDescription": "How long in milliseconds to wait after the last change before saving. Only applies when `#bruno.autoSave.enabled#` is on."
           }
         }
+      },
+      {
+        "title": "User List",
+        "order": 2,
+        "properties": {
+          "bruno.userList.users": {
+            "type": "object",
+            "default": {},
+            "description": "Each user's name and phone number.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
       }
     ],
     "viewsContainers": {
